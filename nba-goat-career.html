@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#080d18" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="description" content="Start at 18 with nothing and chase MJ, LeBron, and Kareem in a playable NBA GOAT Career browser game." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>" />
+<title>82-0 · NBA GOAT Career</title>
+<style>
+  :root {
+    --bg: #080d18;
+    --bg-card: #111827;
+    --bg-elev: #1a2438;
+    --bg-hover: #23304a;
+    --border: #26334d;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.14);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59, 130, 246, 0.15);
+    --purple: #a855f7;
+    --purple-soft: rgba(168, 85, 247, 0.16);
+    --cyan: #06b6d4;
+    --radius: 12px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    overscroll-behavior-y: none;
+    touch-action: manipulation;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: radial-gradient(circle at top center, #131e36 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    line-height: 1.45;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 16px 64px;
+  }
+
+  /* Header / HUD */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: rgba(17, 24, 39, 0.94);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 8px;
+    z-index: 40;
+    margin-bottom: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-badge {
+    width: 38px; height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    display: grid; place-items: center;
+    font-weight: 900; font-size: 16px; color: #080d18;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+  }
+  .brand-text { min-width: 0; }
+  .brand-title {
+    font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 12px; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .hud-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-pill .lbl { color: var(--text-muted); font-weight: 500; }
+  .ovr-badge {
+    background: linear-gradient(135deg, var(--gold), #d97706);
+    color: #090d16;
+    font-weight: 900;
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: var(--mono);
+  }
+
+  /* Desktop Navigation */
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    min-height: 42px;
+  }
+  .nav-tab:hover { background: var(--bg-elev); color: var(--text); }
+  .nav-tab.active {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Mobile Bottom Tab Bar */
+  .mobile-nav {
+    display: none;
+  }
+
+  /* Grid & Cards */
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tag-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+  .tag-green { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .tag-red { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .tag-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+  .tag-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(168,85,247,0.3); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 16px;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    touch-action: manipulation;
+  }
+  .btn:hover:not(:disabled) { background: var(--bg-hover); }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #080d18;
+    border-color: transparent;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    box-shadow: 0 4px 14px rgba(245,158,11,0.32);
+  }
+  .btn-green {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #04130d;
+    border-color: transparent;
+  }
+  .btn-danger {
+    background: var(--red-soft);
+    border-color: rgba(239,68,68,0.4);
+    color: #fca5a5;
+  }
+  .btn-sm { padding: 7px 11px; min-height: 36px; font-size: 12px; border-radius: 8px; }
+  .btn-block { width: 100%; }
+
+  /* Progress Bars */
+  .bar-wrap {
+    height: 8px;
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  /* Skill Rows */
+  .skill-row {
+    display: grid;
+    grid-template-columns: 128px 1fr 42px;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(38, 51, 77, 0.5);
+  }
+  .skill-row:last-child { border-bottom: none; }
+  .skill-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .skill-val {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 13.5px;
+    text-align: right;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .tier-bronze { color: #cbd5e1; background: rgba(148,163,184,0.12); }
+  .tier-silver { color: #60a5fa; background: rgba(59,130,246,0.16); }
+  .tier-gold { color: #fbbf24; background: rgba(245,158,11,0.16); }
+  .tier-diamond { color: #34d399; background: rgba(16,185,129,0.18); }
+  .tier-legend { color: #e879f9; background: rgba(192,132,252,0.2); box-shadow: 0 0 10px rgba(192,132,252,0.2); }
+
+  /* GOAT Tracker */
+  .goat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .goat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 12px;
+  }
+  .goat-box .top { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+  .goat-box .num { font-family: var(--mono); font-size: 19px; font-weight: 900; margin-bottom: 5px; }
+  .goat-box .target { font-size: 10.5px; color: var(--text-dim); margin-top: 4px; }
+
+  /* Training & Action Cards */
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 9px;
+  }
+  .action-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 92px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: all 0.14s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    touch-action: manipulation;
+  }
+  .action-card:hover:not(:disabled) { border-color: var(--gold); background: var(--bg-hover); }
+  .action-card:active:not(:disabled) { transform: scale(0.98); }
+  .action-card:disabled { opacity: 0.4; cursor: not-allowed; }
+  .action-card .ac-title { font-weight: 700; font-size: 13px; }
+  .action-card .ac-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+  .action-card .ac-meta { font-size: 11.5px; font-family: var(--mono); margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Live Game Court / Scoreboard */
+  .scoreboard {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .sb-teams {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+  .sb-team-name { font-size: 15px; font-weight: 800; line-height: 1.2; }
+  .sb-team-star { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+  .sb-score { font-family: var(--mono); font-size: 38px; font-weight: 900; letter-spacing: -0.03em; margin-top: 4px; }
+  .sb-clock {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #080d18;
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+  }
+  .sb-qtr { font-size: 11px; font-weight: 800; color: var(--gold); }
+  .sb-time { font-size: 17px; font-weight: 900; }
+
+  .box-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .box-stat .v { font-family: var(--mono); font-size: 17px; font-weight: 800; }
+  .box-stat .k { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; }
+
+  .pbp-log {
+    background: #0a101d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    height: 220px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pbp-item {
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: rgba(30, 41, 59, 0.45);
+    border-left: 3px solid var(--border);
+  }
+  .pbp-item.good { border-left-color: var(--green); background: rgba(16, 185, 129, 0.08); }
+  .pbp-item.bad { border-left-color: var(--red); background: rgba(239, 68, 68, 0.08); }
+  .pbp-item.clutch { border-left-color: var(--gold); background: rgba(245, 158, 11, 0.12); font-weight: 600; }
+
+  .clutch-box {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(234, 88, 12, 0.08));
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .clutch-choices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+    margin-top: 12px;
+  }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 340px; }
+  th {
+    text-align: left;
+    padding: 8px 8px;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 8px 8px;
+    border-bottom: 1px solid rgba(38, 51, 77, 0.45);
+    white-space: nowrap;
+  }
+  tr.highlight { background: var(--gold-soft); font-weight: 700; }
+
+  /* Setup Screen */
+  .hero {
+    text-align: center;
+    max-width: 720px;
+    margin: 18px auto;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 6vw, 44px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin: 12px 0;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: var(--text-muted); font-size: 14.5px; margin-bottom: 20px; }
+
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+    text-align: left;
+  }
+  .arch-card {
+    background: var(--bg-elev);
+    border: 2px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .arch-card.selected { border-color: var(--gold); background: var(--gold-soft); }
+  .arch-card .a-name { font-weight: 800; font-size: 13.5px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .arch-card .a-desc { font-size: 12px; color: var(--text-muted); }
+
+  input[type="text"] {
+    background: #0a101d;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 13px;
+    border-radius: 10px;
+    font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+    width: 100%;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--gold); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 15, 0.8);
+    backdrop-filter: blur(4px);
+    display: grid;
+    place-items: center;
+    z-index: 120;
+    padding: 16px;
+  }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 520px;
+    width: 100%;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    max-height: 88dvh;
+    overflow-y: auto;
+  }
+  .modal-title { font-size: 17.5px; font-weight: 800; margin-bottom: 8px; }
+  .modal-body { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+  .choice-list { display: flex; flex-direction: column; gap: 10px; }
+
+  /* Badges */
+  .badge-list { display: flex; flex-wrap: wrap; gap: 7px; }
+  .badge-chip {
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--purple-soft);
+    border: 1px solid rgba(168,85,247,0.35);
+    color: #e9d5ff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Playoff Bracket */
+  .bracket-series {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 12px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+  .bracket-series.user-series {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    left: auto;
+    background: #111827;
+    border: 1px solid var(--gold);
+    color: var(--text);
+    padding: 11px 15px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+    z-index: 200;
+    animation: fadeUp 0.2s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .muted { color: var(--text-muted); }
+  .mono { font-family: var(--mono); }
+  .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mt-10 { margin-top: 10px; }
+  .mb-10 { margin-bottom: 10px; }
+
+  /* ==========================================================================
+     MOBILE RESPONSIVE TUNING (Phones & Small Tablets)
+     ========================================================================== */
+  @media (max-width: 860px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .goat-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 680px) {
+    .container {
+      padding: 10px 12px calc(86px + env(safe-area-inset-bottom));
+    }
+    /* Keep topbar static on phones so it doesn't crowd the viewport */
+    .topbar {
+      position: static;
+      padding: 11px 12px;
+      gap: 9px;
+    }
+    .hud-stats {
+      width: 100%;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .hud-pill {
+      padding: 4px 7px;
+      font-size: 11.5px;
+    }
+    .hud-pill .lbl-text { display: none; }
+
+    /* Hide desktop top tabs, show native-style bottom tab bar */
+    .nav-tabs { display: none; }
+    .mobile-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 17, 30, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      z-index: 90;
+    }
+    .mobile-nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      min-height: 48px;
+      border-radius: 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-nav-btn .ico { font-size: 18px; line-height: 1; }
+    .mobile-nav-btn.active {
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    /* 2-column action cards on mobile */
+    .action-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .action-card {
+      padding: 10px;
+      min-height: 88px;
+    }
+    .action-card .ac-desc {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Compact Scoreboard */
+    .scoreboard { padding: 13px 10px; }
+    .sb-team-name { font-size: 13.5px; }
+    .sb-score { font-size: 30px; }
+    .sb-clock { padding: 5px 8px; }
+    .sb-time { font-size: 14px; }
+    .box-strip { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .clutch-choices { grid-template-columns: 1fr; }
+    .skill-row { grid-template-columns: 112px 1fr 38px; gap: 8px; }
+    .toast {
+      left: 12px;
+      right: 12px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+/* ============================================================================
+   NBA GOAT CAREER — Standalone Browser Game (Mobile-Ready · GitHub Pages)
+   ============================================================================ */
+
+const SAVE_KEY = "nba_goat_career_v2";
+
+const SKILLS = [
+  { key: "fin",   name: "Finishing",         short: "FIN",  desc: "Drives, dunks & contact layups" },
+  { key: "mid",   name: "Mid-Range",         short: "MID",  desc: "Pull-ups, fadeaways & post scoring" },
+  { key: "three", name: "3-Point Shot",      short: "3PT",  desc: "Catch-and-shoot & deep range" },
+  { key: "ply",   name: "Playmaking",        short: "PLY",  desc: "Court vision & pick-and-roll reads" },
+  { key: "pdef",  name: "Perimeter Def",     short: "PDEF", desc: "On-ball clamps & steals" },
+  { key: "idef",  name: "Interior/Boards",   short: "IDEF", desc: "Rim protection & rebounding" },
+  { key: "clu",   name: "Clutch & IQ",       short: "CLU",  desc: "Late-game poise & shotmaking" }
+];
+
+const ARCHETYPES = [
+  {
+    id: "slasher",
+    name: "Air Apparent",
+    pos: "SG",
+    desc: "Explosive rim finisher with elite athleticism and defensive upside.",
+    stats: { fin: 72, mid: 65, three: 58, ply: 62, pdef: 67, idef: 58, clu: 66 }
+  },
+  {
+    id: "sniper",
+    name: "Logo Sniper",
+    pos: "PG",
+    desc: "Deadly 3-point shooter and crafty handler who bends defenses.",
+    stats: { fin: 60, mid: 66, three: 74, ply: 68, pdef: 58, idef: 52, clu: 68 }
+  },
+  {
+    id: "pointgod",
+    name: "Floor General",
+    pos: "PG",
+    desc: "High-IQ maestro who elevates teammates and controls tempo.",
+    stats: { fin: 62, mid: 65, three: 64, ply: 74, pdef: 66, idef: 54, clu: 67 }
+  },
+  {
+    id: "twoway",
+    name: "Two-Way Phenom",
+    pos: "SF",
+    desc: "Balanced wing built to clamp stars and score from anywhere.",
+    stats: { fin: 67, mid: 65, three: 64, ply: 62, pdef: 71, idef: 64, clu: 64 }
+  },
+  {
+    id: "unicorn",
+    name: "Unicorn Big",
+    pos: "C",
+    desc: "Dominant rim protector and glass-cleaner with perimeter touch.",
+    stats: { fin: 70, mid: 64, three: 60, ply: 61, pdef: 56, idef: 74, clu: 63 }
+  }
+];
+
+// All 30 NBA Teams · 2026–27 Current Rosters (NBA 2K27 Ratings Baseline)
+const TEAMS = [
+  // ==================== EASTERN CONFERENCE (15) ====================
+  { id: "ATL", name: "Atlanta Hawks", conf: "East", star: "Jalen Johnson", starOvr: 87, teamOvr: 83,
+    roster: [{name:"Kingston Flemings",pos:"PG",ovr:75},{name:"Nickeil Alexander-Walker",pos:"SG",ovr:83},{name:"Dyson Daniels",pos:"SF",ovr:81},{name:"Jalen Johnson",pos:"PF",ovr:87},{name:"Onyeka Okongwu",pos:"C",ovr:81}] },
+  { id: "BOS", name: "Boston Celtics", conf: "East", star: "Jayson Tatum", starOvr: 94, teamOvr: 87,
+    roster: [{name:"Derrick White",pos:"PG",ovr:86},{name:"Payton Pritchard",pos:"SG",ovr:81},{name:"Paul George",pos:"SF",ovr:85},{name:"Jayson Tatum",pos:"PF",ovr:94},{name:"Neemias Queta",pos:"C",ovr:79}] },
+  { id: "BKN", name: "Brooklyn Nets", conf: "East", star: "Julius Randle", starOvr: 85, teamOvr: 78,
+    roster: [{name:"Mikel Brown Jr.",pos:"PG",ovr:77},{name:"Egor Demin",pos:"SG",ovr:76},{name:"Michael Porter Jr.",pos:"SF",ovr:83},{name:"Julius Randle",pos:"PF",ovr:85},{name:"Day'Ron Sharpe",pos:"C",ovr:78}] },
+  { id: "CHA", name: "Charlotte Hornets", conf: "East", star: "Brandon Miller", starOvr: 85, teamOvr: 78,
+    roster: [{name:"Coby White",pos:"PG",ovr:82},{name:"Brandon Miller",pos:"SG",ovr:85},{name:"Grayson Allen",pos:"SF",ovr:78},{name:"Naz Reid",pos:"PF",ovr:83},{name:"Moussa Diabate",pos:"C",ovr:77}] },
+  { id: "CHI", name: "Chicago Bulls", conf: "East", star: "Matas Buzelis", starOvr: 83, teamOvr: 79,
+    roster: [{name:"Josh Giddey",pos:"PG",ovr:82},{name:"Norman Powell",pos:"SG",ovr:82},{name:"Buddy Hield",pos:"SF",ovr:78},{name:"Matas Buzelis",pos:"PF",ovr:83},{name:"Jalen Smith",pos:"C",ovr:79}] },
+  { id: "CLE", name: "Cleveland Cavaliers", conf: "East", star: "Donovan Mitchell", starOvr: 93, teamOvr: 87,
+    roster: [{name:"James Harden",pos:"PG",ovr:86},{name:"Donovan Mitchell",pos:"SG",ovr:93},{name:"Peyton Watson",pos:"SF",ovr:80},{name:"Evan Mobley",pos:"PF",ovr:88},{name:"Jarrett Allen",pos:"C",ovr:85}] },
+  { id: "DET", name: "Detroit Pistons", conf: "East", star: "Cade Cunningham", starOvr: 95, teamOvr: 86,
+    roster: [{name:"Cade Cunningham",pos:"PG",ovr:95},{name:"Isaiah Joe",pos:"SG",ovr:80},{name:"Ausar Thompson",pos:"SF",ovr:83},{name:"John Collins",pos:"PF",ovr:81},{name:"Jalen Duren",pos:"C",ovr:85}] },
+  { id: "IND", name: "Indiana Pacers", conf: "East", star: "Pascal Siakam", starOvr: 88, teamOvr: 82,
+    roster: [{name:"Tyrese Haliburton",pos:"PG",ovr:87},{name:"Andrew Nembhard",pos:"SG",ovr:81},{name:"Aaron Nesmith",pos:"SF",ovr:80},{name:"Pascal Siakam",pos:"PF",ovr:88},{name:"Ivica Zubac",pos:"C",ovr:83}] },
+  { id: "MIA", name: "Miami Heat", conf: "East", star: "Giannis Antetokounmpo", starOvr: 97, teamOvr: 89,
+    roster: [{name:"Davion Mitchell",pos:"PG",ovr:80},{name:"Klay Thompson",pos:"SG",ovr:79},{name:"Andrew Wiggins",pos:"SF",ovr:80},{name:"Giannis Antetokounmpo",pos:"PF",ovr:97},{name:"Bam Adebayo",pos:"C",ovr:88}] },
+  { id: "MIL", name: "Milwaukee Bucks", conf: "East", star: "Tyler Herro", starOvr: 85, teamOvr: 77,
+    roster: [{name:"Ryan Rollins",pos:"PG",ovr:78},{name:"Tyler Herro",pos:"SG",ovr:85},{name:"Jaime Jaquez Jr.",pos:"SF",ovr:80},{name:"Kyle Kuzma",pos:"PF",ovr:79},{name:"Kel'el Ware",pos:"C",ovr:81}] },
+  { id: "NYK", name: "New York Knicks", conf: "East", star: "Jalen Brunson", starOvr: 95, teamOvr: 88,
+    roster: [{name:"Jalen Brunson",pos:"PG",ovr:95},{name:"Mikal Bridges",pos:"SG",ovr:84},{name:"Josh Hart",pos:"SF",ovr:82},{name:"OG Anunoby",pos:"PF",ovr:85},{name:"Karl-Anthony Towns",pos:"C",ovr:93}] },
+  { id: "ORL", name: "Orlando Magic", conf: "East", star: "Paolo Banchero", starOvr: 90, teamOvr: 85,
+    roster: [{name:"Jalen Suggs",pos:"PG",ovr:83},{name:"Desmond Bane",pos:"SG",ovr:85},{name:"Franz Wagner",pos:"SF",ovr:89},{name:"Paolo Banchero",pos:"PF",ovr:90},{name:"Wendell Carter Jr.",pos:"C",ovr:80}] },
+  { id: "PHI", name: "Philadelphia 76ers", conf: "East", star: "Tyrese Maxey", starOvr: 92, teamOvr: 90,
+    roster: [{name:"Tyrese Maxey",pos:"PG",ovr:92},{name:"Jaylen Brown",pos:"SG",ovr:91},{name:"LeBron James",pos:"SF",ovr:91},{name:"V.J. Edgecombe",pos:"PF",ovr:81},{name:"Joel Embiid",pos:"C",ovr:91}] },
+  { id: "TOR", name: "Toronto Raptors", conf: "East", star: "Kawhi Leonard", starOvr: 93, teamOvr: 83,
+    roster: [{name:"Immanuel Quickley",pos:"PG",ovr:82},{name:"RJ Barrett",pos:"SG",ovr:83},{name:"Kawhi Leonard",pos:"SF",ovr:93},{name:"Scottie Barnes",pos:"PF",ovr:88},{name:"Jakob Poeltl",pos:"C",ovr:81}] },
+  { id: "WAS", name: "Washington Wizards", conf: "East", star: "Anthony Davis", starOvr: 90, teamOvr: 81,
+    roster: [{name:"Trae Young",pos:"PG",ovr:88},{name:"A.J. Dybantsa",pos:"SG",ovr:82},{name:"Kyshawn George",pos:"SF",ovr:80},{name:"Anthony Davis",pos:"PF",ovr:90},{name:"Alex Sarr",pos:"C",ovr:80}] },
+
+  // ==================== WESTERN CONFERENCE (15) ====================
+  { id: "DAL", name: "Dallas Mavericks", conf: "West", star: "Cooper Flagg", starOvr: 91, teamOvr: 85,
+    roster: [{name:"Kyrie Irving",pos:"PG",ovr:87},{name:"Cooper Flagg",pos:"SG",ovr:91},{name:"Zaccharie Risacher",pos:"SF",ovr:78},{name:"P.J. Washington",pos:"PF",ovr:80},{name:"Daniel Gafford",pos:"C",ovr:79}] },
+  { id: "DEN", name: "Denver Nuggets", conf: "West", star: "Nikola Jokić", starOvr: 95, teamOvr: 86,
+    roster: [{name:"Jamal Murray",pos:"PG",ovr:91},{name:"Christian Braun",pos:"SG",ovr:80},{name:"Cam Johnson",pos:"SF",ovr:80},{name:"Aaron Gordon",pos:"PF",ovr:83},{name:"Nikola Jokić",pos:"C",ovr:95}] },
+  { id: "GSW", name: "Golden State Warriors", conf: "West", star: "Stephen Curry", starOvr: 95, teamOvr: 85,
+    roster: [{name:"Stephen Curry",pos:"PG",ovr:95},{name:"Brandin Podziemski",pos:"SG",ovr:80},{name:"Jimmy Butler",pos:"SF",ovr:86},{name:"Draymond Green",pos:"PF",ovr:80},{name:"Kristaps Porziņģis",pos:"C",ovr:83}] },
+  { id: "HOU", name: "Houston Rockets", conf: "West", star: "Kevin Durant", starOvr: 93, teamOvr: 89,
+    roster: [{name:"Fred VanVleet",pos:"PG",ovr:81},{name:"Amen Thompson",pos:"SG",ovr:86},{name:"Kevin Durant",pos:"SF",ovr:93},{name:"Jabari Smith Jr.",pos:"PF",ovr:82},{name:"Alperen Şengün",pos:"C",ovr:87}] },
+  { id: "LAC", name: "LA Clippers", conf: "West", star: "Darius Garland", starOvr: 86, teamOvr: 79,
+    roster: [{name:"Darius Garland",pos:"PG",ovr:86},{name:"Bradley Beal",pos:"SG",ovr:80},{name:"Brandon Ingram",pos:"SF",ovr:84},{name:"Rui Hachimura",pos:"PF",ovr:79},{name:"Brook Lopez",pos:"C",ovr:78}] },
+  { id: "LAL", name: "Los Angeles Lakers", conf: "West", star: "Luka Dončić", starOvr: 97, teamOvr: 89,
+    roster: [{name:"Luka Dončić",pos:"PG",ovr:97},{name:"Austin Reaves",pos:"SG",ovr:88},{name:"Matisse Thybulle",pos:"SF",ovr:76},{name:"Jake LaRavia",pos:"PF",ovr:77},{name:"Walker Kessler",pos:"C",ovr:83}] },
+  { id: "MEM", name: "Memphis Grizzlies", conf: "West", star: "Cameron Boozer", starOvr: 84, teamOvr: 84,
+    roster: [{name:"Ty Jerome",pos:"PG",ovr:82},{name:"Cedric Coward",pos:"SG",ovr:81},{name:"Jerami Grant",pos:"SF",ovr:80},{name:"Cameron Boozer",pos:"PF",ovr:84},{name:"Zach Edey",pos:"C",ovr:81}] },
+  { id: "MIN", name: "Minnesota Timberwolves", conf: "West", star: "Anthony Edwards", starOvr: 95, teamOvr: 89,
+    roster: [{name:"LaMelo Ball",pos:"PG",ovr:87},{name:"Anthony Edwards",pos:"SG",ovr:95},{name:"Jaden McDaniels",pos:"SF",ovr:82},{name:"Jonathan Kuminga",pos:"PF",ovr:82},{name:"Rudy Gobert",pos:"C",ovr:84}] },
+  { id: "NOP", name: "New Orleans Pelicans", conf: "West", star: "Zion Williamson", starOvr: 89, teamOvr: 80,
+    roster: [{name:"Jeremiah Fears",pos:"PG",ovr:79},{name:"Jalen Green",pos:"SG",ovr:83},{name:"Trey Murphy III",pos:"SF",ovr:84},{name:"Zion Williamson",pos:"PF",ovr:89},{name:"Yves Missi",pos:"C",ovr:78}] },
+  { id: "OKC", name: "Oklahoma City Thunder", conf: "West", star: "Shai Gilgeous-Alexander", starOvr: 97, teamOvr: 88,
+    roster: [{name:"Shai Gilgeous-Alexander",pos:"PG",ovr:97},{name:"Alex Caruso",pos:"SG",ovr:82},{name:"Jalen Williams",pos:"SF",ovr:89},{name:"Chet Holmgren",pos:"PF",ovr:89},{name:"Isaiah Hartenstein",pos:"C",ovr:82}] },
+  { id: "PHX", name: "Phoenix Suns", conf: "West", star: "Devin Booker", starOvr: 91, teamOvr: 82,
+    roster: [{name:"Devin Booker",pos:"PG",ovr:91},{name:"Dillon Brooks",pos:"SG",ovr:80},{name:"Miles Bridges",pos:"SF",ovr:81},{name:"Oso Ighodaro",pos:"PF",ovr:76},{name:"Khaman Maluach",pos:"C",ovr:79}] },
+  { id: "POR", name: "Portland Trail Blazers", conf: "West", star: "Ja Morant", starOvr: 89, teamOvr: 85,
+    roster: [{name:"Ja Morant",pos:"PG",ovr:89},{name:"Damian Lillard",pos:"SG",ovr:85},{name:"Deni Avdija",pos:"SF",ovr:85},{name:"Toumani Camara",pos:"PF",ovr:80},{name:"Donovan Clingan",pos:"C",ovr:82}] },
+  { id: "SAC", name: "Sacramento Kings", conf: "West", star: "Domantas Sabonis", starOvr: 88, teamOvr: 77,
+    roster: [{name:"Darius Acuff Jr.",pos:"PG",ovr:85},{name:"Zach LaVine",pos:"SG",ovr:82},{name:"Keegan Murray",pos:"SF",ovr:80},{name:"De'Andre Hunter",pos:"PF",ovr:79},{name:"Domantas Sabonis",pos:"C",ovr:88}] },
+  { id: "SAS", name: "San Antonio Spurs", conf: "West", star: "Victor Wembanyama", starOvr: 98, teamOvr: 91,
+    roster: [{name:"De'Aaron Fox",pos:"PG",ovr:87},{name:"Stephon Castle",pos:"SG",ovr:84},{name:"Devin Vassell",pos:"SF",ovr:81},{name:"Dylan Harper",pos:"PF",ovr:83},{name:"Victor Wembanyama",pos:"C",ovr:98}] },
+  { id: "UTA", name: "Utah Jazz", conf: "West", star: "Lauri Markkanen", starOvr: 86, teamOvr: 78,
+    roster: [{name:"Keyonte George",pos:"PG",ovr:82},{name:"Darryn Peterson",pos:"SG",ovr:81},{name:"Ace Bailey",pos:"SF",ovr:80},{name:"Lauri Markkanen",pos:"PF",ovr:86},{name:"Jusuf Nurkić",pos:"C",ovr:80}] }
+];
+
+const ALL_TIME_GOATS = [
+  { name: "Michael Jordan",      rings: 6,  fmvps: 6, mvps: 5, pts: 32292, goatScore: 100 },
+  { name: "LeBron James",        rings: 4,  fmvps: 4, mvps: 4, pts: 41000, goatScore: 98 },
+  { name: "Kareem Abdul-Jabbar", rings: 6,  fmvps: 2, mvps: 6, pts: 38387, goatScore: 96 },
+  { name: "Bill Russell",        rings: 11, fmvps: 0, mvps: 5, pts: 14522, goatScore: 92 },
+  { name: "Magic Johnson",       rings: 5,  fmvps: 3, mvps: 3, pts: 17707, goatScore: 89 },
+  { name: "Tim Duncan",          rings: 5,  fmvps: 3, mvps: 2, pts: 26496, goatScore: 87 },
+  { name: "Larry Bird",          rings: 3,  fmvps: 2, mvps: 3, pts: 21791, goatScore: 86 },
+  { name: "Kobe Bryant",         rings: 5,  fmvps: 2, mvps: 1, pts: 33643, goatScore: 85 },
+  { name: "Shaquille O'Neal",    rings: 4,  fmvps: 3, mvps: 1, pts: 28596, goatScore: 84 },
+  { name: "Stephen Curry",       rings: 4,  fmvps: 1, mvps: 2, pts: 24500, goatScore: 83 },
+  { name: "Wilt Chamberlain",    rings: 2,  fmvps: 1, mvps: 4, pts: 31419, goatScore: 82 },
+  { name: "Hakeem Olajuwon",     rings: 2,  fmvps: 2, mvps: 1, pts: 26946, goatScore: 80 }
+];
+
+const LEGEND_CALLS = [
+  {
+    legend: "Kobe Bryant",
+    badge: "Mamba Mentality",
+    skill: "clu",
+    secondary: "mid",
+    pitch: "4:00 AM text from Kobe: 'Everyone's sleeping. Gym's open. You want to be good, or you want to be immortal?'",
+    acceptText: "Show up at 4 AM (-26 Energy, +3 CLU, +2 MID, unlock Mamba Mentality)",
+    energyCost: 26
+  },
+  {
+    legend: "Stephen Curry",
+    badge: "Chef Range",
+    skill: "three",
+    secondary: "ply",
+    pitch: "Steph invites you to his off-day shooting lab: 500 game-speed threes before breakfast.",
+    acceptText: "Run the 500-make drill (-22 Energy, +3 3PT, +1 PLY, unlock Chef Range)",
+    energyCost: 22
+  },
+  {
+    legend: "Hakeem Olajuwon",
+    badge: "Dream Shake",
+    skill: "idef",
+    secondary: "fin",
+    pitch: "Hakeem offers a private footwork session in Houston to sharpen your post counters and rim timing.",
+    acceptText: "Train with The Dream (-24 Energy, +3 IDEF, +2 FIN, unlock Dream Shake)",
+    energyCost: 24
+  },
+  {
+    legend: "Magic Johnson",
+    badge: "Showtime Vision",
+    skill: "ply",
+    secondary: "clu",
+    pitch: "Magic wants to break down film with you and teach you how to manipulate help defenders a pass early.",
+    acceptText: "Study film with Magic (-18 Energy, +3 PLY, +1 CLU, unlock Showtime Vision)",
+    energyCost: 18
+  },
+  {
+    legend: "Michael Jordan",
+    badge: "Air Apparent",
+    skill: "fin",
+    secondary: "pdef",
+    pitch: "MJ challenges you to a brutal 1-on-1 session to 21. Trash talk guaranteed.",
+    acceptText: "Accept MJ's challenge (-28 Energy, +3 FIN, +2 PDEF, unlock Air Apparent)",
+    energyCost: 28
+  },
+  {
+    legend: "Gary Payton",
+    badge: "The Glove",
+    skill: "pdef",
+    secondary: "clu",
+    pitch: "Gary Payton calls: 'You let their guard get comfortable. Come work on lateral slides and hand-checking.'",
+    acceptText: "Lock in with The Glove (-22 Energy, +3 PDEF, +1 CLU, unlock The Glove)",
+    energyCost: 22
+  }
+];
+
+const SPONSORS = [
+  { name: "Air Apex Footwear",   cash: 1800, hype: 10, energy: -8,  desc: "Signature shoe commercial shoot on your off day." },
+  { name: "Volt Hydration",      cash: 1200, hype: 6,  energy: -4,  desc: "National TV spot during Primetime tip-off." },
+  { name: "Chronos Luxury",      cash: 2400, hype: 12, energy: -10, desc: "Global watch campaign in Paris over the weekend." },
+  { name: "HoopsTech Analytics", cash: 900,  hype: 4,  energy: 0,   desc: "Wearable biometric endorsement—zero travel required." }
+];
+
+const PRESS_EVENTS = [
+  {
+    prompt: "A reporter asks after a tough stretch: 'Do you honestly believe you belong in the GOAT conversation one day?'",
+    choices: [
+      { label: "\"I'm coming for every record in the book.\"", hype: +12, chem: -4, clu: +1, msg: "The clip goes viral. Media narrative surges, though vets raise an eyebrow." },
+      { label: "\"I just want to help my teammates win banners.\"", hype: +4, chem: +7, clu: 0, msg: "Locker room loves the humility. Team chemistry climbs." },
+      { label: "\"Talk to me in June.\"", hype: +8, chem: +2, clu: +1, msg: "Ice-cold soundbite. Analysts love the composure." }
+    ]
+  },
+  {
+    prompt: "TV analysts debate whether your team's supporting cast is holding you back from a title.",
+    choices: [
+      { label: "Publicly defend your teammates", hype: +5, chem: +9, clu: 0, msg: "Your squad rallies behind you—chemistry spikes." },
+      { label: "Hint that the front office needs to make a move", hype: +10, chem: -7, clu: 0, msg: "Trade machine explodes online, creating tension in the locker room." },
+      { label: "Brush it off and praise the opposing star", hype: +3, chem: +3, clu: 0, msg: "Classy response keeps distractions low." }
+    ]
+  },
+  {
+    prompt: "You're invited to a late-night podcast the night before a marquee national TV game.",
+    choices: [
+      { label: "Do the podcast and drop bold predictions", hype: +14, chem: 0, energy: -10, msg: "Millions of views! You're a little tired, but MVP buzz is loud." },
+      { label: "Decline and get 10 hours of sleep", hype: -2, chem: +2, energy: +10, msg: "Fresh legs for tip-off." }
+    ]
+  }
+];
+
+/* ============================================================================
+   STATE MANAGEMENT
+   ============================================================================ */
+
+let state = null;
+let activeTab = "hub";
+let activeModal = null;
+let liveGame = null;
+let toastTimer = null;
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function calcOvr(skills) {
+  const vals = SKILLS.map(s => skills[s.key]).sort((a, b) => b - a);
+  const weighted = (vals[0]*2 + vals[1]*2 + vals[2]*2 + vals[3] + vals[4] + vals[5] + vals[6]) / 10;
+  return Math.round(weighted);
+}
+
+function calcGoatScore(p) {
+  const ringPts = p.career.rings * 7.5;
+  const fmvpPts = p.career.fmvps * 5.0;
+  const mvpPts  = p.career.mvps * 4.5;
+  const allStarPts = p.career.allStars * 0.9;
+  const dpoyPts = p.career.dpoys * 2.5;
+  const scoringPts = Math.min(22, (p.career.pts / 40000) * 18);
+  return Math.round((ringPts + fmvpPts + mvpPts + allStarPts + dpoyPts + scoringPts) * 10) / 10;
+}
+
+function getTierClass(v) {
+  if (v >= 95) return "tier-legend";
+  if (v >= 90) return "tier-diamond";
+  if (v >= 80) return "tier-gold";
+  if (v >= 70) return "tier-silver";
+  return "tier-bronze";
+}
+
+function showToast(msg) {
+  const existing = document.querySelector(".toast");
+  if (existing) existing.remove();
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 3200);
+}
+
+function saveGame() {
+  try {
+    if (state) localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return null;
+}
+
+function createNewCareer(name, archId) {
+  const arch = ARCHETYPES.find(a => a.id === archId) || ARCHETYPES[0];
+  state = {
+    name: name.trim() || "Jalen Mercer",
+    pos: arch.pos,
+    archetype: arch.name,
+    age: 18,
+    seasonNum: 0,
+    phase: "predraft",
+    week: 1,
+    totalWeeks: 3,
+    actionsLeft: 2,
+    energy: 95,
+    hype: 25,
+    chemistry: 72,
+    cash: 500,
+    trainerLevel: 1,
+    recoveryLevel: 1,
+    teamId: null,
+    draftPick: null,
+    skills: { ...arch.stats },
+    badges: [],
+    career: {
+      gp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0,
+      rings: 0, fmvps: 0, mvps: 0, allStars: 0, dpoys: 0, scoringTitles: 0,
+      playoffApps: 0, finalsApps: 0
+    },
+    seasonStats: freshSeasonStats(),
+    standings: {},
+    playoffs: null,
+    history: [],
+    feed: [
+      `Age 18: You entered the Pre-Draft Proving Ground as a ${calcOvr(arch.stats)} OVR ${arch.name}. Dominate 3 showcase games to boost your NBA Draft stock!`
+    ],
+    nextOpponent: null,
+    predraftScore: 0
+  };
+  setupNextMatchup();
+  saveGame();
+  activeTab = "hub";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+}
+
+function freshSeasonStats() {
+  return { gp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, wins: 0, losses: 0, mvpVotes: 0 };
+}
+
+function initStandings() {
+  const st = {};
+  TEAMS.forEach(t => {
+    st[t.id] = { id: t.id, w: 0, l: 0, ovr: t.teamOvr };
+  });
+  return st;
+}
+
+function getTeam(id) {
+  return TEAMS.find(t => t.id === id) || TEAMS[0];
+}
+
+function setupNextMatchup() {
+  if (state.phase === "predraft") {
+    const showcases = [
+      { name: "McDonald's All-American", star: "5-Star Rival",      starOvr: 72, teamOvr: 70, id: "HSAA" },
+      { name: "NCAA Final Four",         star: "Lottery Guard",     starOvr: 77, teamOvr: 75, id: "NCAA" },
+      { name: "NBA Draft Combine",       star: "Projected #1 Pick", starOvr: 81, teamOvr: 78, id: "COMB" }
+    ];
+    state.nextOpponent = showcases[clamp(state.week - 1, 0, 2)];
+  } else if (state.phase === "regular") {
+    const others = TEAMS.filter(t => t.id !== state.teamId);
+    state.nextOpponent = pick(others);
+  } else if (state.phase === "playoffs" && state.playoffs) {
+    state.nextOpponent = getTeam(state.playoffs.oppId);
+  }
+}
+
+/* ============================================================================
+   WEEKLY TRAINING & OFF-COURT ACTIONS
+   ============================================================================ */
+
+function doTrain(skillKey) {
+  if (state.actionsLeft <= 0) return;
+  const cost = Math.max(8, 16 - state.recoveryLevel * 2);
+  if (state.energy < cost) {
+    showToast("Too exhausted! Rest first to avoid injury.");
+    return;
+  }
+  const cur = state.skills[skillKey];
+  let gain = 1;
+  const ageBonus = state.age <= 24 ? 0.35 : state.age <= 29 ? 0.15 : 0;
+  const trainerBonus = (state.trainerLevel - 1) * 0.18;
+  if (cur < 82 && Math.random() < 0.55 + ageBonus + trainerBonus) gain = 2;
+  else if (cur >= 93 && Math.random() > 0.55 + trainerBonus) gain = 0;
+
+  state.energy = clamp(state.energy - cost, 0, 100);
+  state.actionsLeft--;
+
+  if (gain > 0 && cur < 99) {
+    state.skills[skillKey] = clamp(cur + gain, 40, 99);
+    const sk = SKILLS.find(s => s.key === skillKey);
+    showToast(`${sk.name} +${gain} (${state.skills[skillKey]})!`);
+    state.feed.unshift(`Training: Worked on ${sk.name} (+${gain} → ${state.skills[skillKey]}).`);
+  } else {
+    const sk = SKILLS.find(s => s.key === skillKey);
+    showToast(`Tough ${sk.name} session—maintained form at ${cur}.`);
+  }
+  saveGame();
+  render();
+}
+
+function doRest() {
+  if (state.actionsLeft <= 0) return;
+  const rec = 24 + state.recoveryLevel * 5;
+  state.energy = clamp(state.energy + rec, 0, 100);
+  state.actionsLeft--;
+  showToast(`Recovery day! Energy +${rec} (${state.energy}%).`);
+  state.feed.unshift(`Recovery: Cryotherapy & sleep boosted Energy to ${state.energy}%.`);
+  saveGame();
+  render();
+}
+
+function doFilmRoom() {
+  if (state.actionsLeft <= 0) return;
+  state.energy = clamp(state.energy - 6, 0, 100);
+  state.chemistry = clamp(state.chemistry + 5, 0, 100);
+  if (state.skills.clu < 99 && Math.random() < 0.65) {
+    state.skills.clu = clamp(state.skills.clu + 1, 40, 99);
+    showToast("Film study: +1 Clutch & IQ, +5 Team Chemistry!");
+  } else {
+    showToast("Film study boosted Team Chemistry +5!");
+  }
+  state.actionsLeft--;
+  saveGame();
+  render();
+}
+
+function upgradeStaff(type) {
+  const lvl = type === "trainer" ? state.trainerLevel : state.recoveryLevel;
+  const cost = lvl * 1200;
+  if (lvl >= 5) return showToast("Already at Elite Level 5!");
+  if (state.cash < cost) return showToast(`Need $${cost.toLocaleString()} to upgrade.`);
+  state.cash -= cost;
+  if (type === "trainer") {
+    state.trainerLevel++;
+    showToast(`Skills Coach upgraded to Lv.${state.trainerLevel}!`);
+  } else {
+    state.recoveryLevel++;
+    showToast(`Recovery Physio upgraded to Lv.${state.recoveryLevel}!`);
+  }
+  saveGame();
+  render();
+}
+
+function triggerRandomEvent() {
+  if (state.phase === "predraft") return;
+  const roll = Math.random();
+  const availLegends = LEGEND_CALLS.filter(l => !state.badges.includes(l.badge));
+  if (roll < 0.28 && availLegends.length > 0 && state.age >= 20) {
+    const leg = pick(availLegends);
+    activeModal = {
+      type: "legend",
+      title: `📞 Incoming Call: ${leg.legend}`,
+      body: leg.pitch,
+      choices: [
+        {
+          label: leg.acceptText,
+          primary: true,
+          action: () => {
+            state.energy = clamp(state.energy - leg.energyCost, 5, 100);
+            state.skills[leg.skill] = clamp(state.skills[leg.skill] + 3, 40, 99);
+            state.skills[leg.secondary] = clamp(state.skills[leg.secondary] + 2, 40, 99);
+            state.badges.push(leg.badge);
+            state.hype = clamp(state.hype + 8, 0, 100);
+            state.feed.unshift(`Legend Call: Trained with ${leg.legend}! Unlocked [${leg.badge}].`);
+            showToast(`Unlocked Legend Badge: ${leg.badge}!`);
+          }
+        },
+        {
+          label: "Politely decline and save your legs (+5 Energy)",
+          action: () => {
+            state.energy = clamp(state.energy + 5, 0, 100);
+            showToast("Saved your energy for the next stretch.");
+          }
+        }
+      ]
+    };
+    return;
+  }
+  if (roll < 0.60) {
+    const sp = pick(SPONSORS);
+    activeModal = {
+      type: "sponsor",
+      title: `💼 Sponsor Offer: ${sp.name}`,
+      body: `${sp.desc} Payout: $${sp.cash.toLocaleString()} · Hype +${sp.hype} · Energy ${sp.energy}.`,
+      choices: [
+        {
+          label: `Sign Deal (+$${sp.cash.toLocaleString()}, +${sp.hype} Hype)`,
+          primary: true,
+          action: () => {
+            state.cash += sp.cash;
+            state.hype = clamp(state.hype + sp.hype, 0, 100);
+            state.energy = clamp(state.energy + sp.energy, 5, 100);
+            state.feed.unshift(`Sponsor: Signed with ${sp.name} for $${sp.cash.toLocaleString()}.`);
+            showToast(`Signed ${sp.name} deal (+$${sp.cash.toLocaleString()})!`);
+          }
+        },
+        {
+          label: "Pass—stay locked in on basketball (+4 Energy)",
+          action: () => {
+            state.energy = clamp(state.energy + 4, 0, 100);
+          }
+        }
+      ]
+    };
+    return;
+  }
+  if (roll < 0.90) {
+    const pr = pick(PRESS_EVENTS);
+    activeModal = {
+      type: "press",
+      title: "🎙️ Post-Practice Press Conference",
+      body: pr.prompt,
+      choices: pr.choices.map(c => ({
+        label: c.label,
+        action: () => {
+          if (c.hype) state.hype = clamp(state.hype + c.hype, 0, 100);
+          if (c.chem) state.chemistry = clamp(state.chemistry + c.chem, 0, 100);
+          if (c.clu) state.skills.clu = clamp(state.skills.clu + c.clu, 40, 99);
+          if (c.energy) state.energy = clamp(state.energy + c.energy, 5, 100);
+          state.feed.unshift(`Press: ${c.msg}`);
+          showToast(c.msg);
+        }
+      }))
+    };
+  }
+}
+
+/* ============================================================================
+   LIVE PLAY-BY-PLAY GAME SIMULATOR
+   ============================================================================ */
+
+function startLiveGame() {
+  const opp = state.nextOpponent;
+  const userTeam = state.teamId ? getTeam(state.teamId) : { name: "Your Showcase Squad", id: "YOU", teamOvr: 72 };
+  const playerOvr = calcOvr(state.skills);
+  const myStrength = Math.round((userTeam.teamOvr * 0.45) + (playerOvr * 0.55) + (state.chemistry - 70) * 0.12);
+  const oppStrength = opp.teamOvr;
+
+  liveGame = {
+    opp,
+    userTeam,
+    myStrength,
+    oppStrength,
+    myScore: 0,
+    oppScore: 0,
+    qtr: 1,
+    possLeftInQtr: 6,
+    box: { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, fgm: 0, fga: 0 },
+    log: [{ text: `Tip-off! ${userTeam.name} vs ${opp.name} (Matchup: ${opp.star}, ${opp.starOvr} OVR).`, cls: "" }],
+    clutchDecision: null,
+    finished: false,
+    isPlayoff: state.phase === "playoffs",
+    isPredraft: state.phase === "predraft"
+  };
+  activeTab = "game";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+}
+
+function simPossession(autoMode = false) {
+  if (!liveGame || liveGame.finished || liveGame.clutchDecision) return;
+
+  const g = liveGame;
+  const s = state.skills;
+  const fatiguePenalty = state.energy < 35 ? -8 : state.energy < 55 ? -3 : 0;
+  const badgeBoost = state.badges.length * 0.9;
+
+  const isKeyMoment = !autoMode && (
+    (g.qtr === 4 && g.possLeftInQtr === 2) ||
+    (g.qtr === 4 && g.possLeftInQtr === 1 && Math.abs(g.myScore - g.oppScore) <= 6) ||
+    (g.qtr === 2 && g.possLeftInQtr === 1)
+  );
+
+  if (isKeyMoment) {
+    g.clutchDecision = buildClutchMoment(g);
+    render();
+    return;
+  }
+
+  const ovr = calcOvr(s);
+  let pPts = 0, pReb = 0, pAst = 0, pStl = 0, pBlk = 0;
+
+  // 1. Resolve player's individual production for this 2-minute stretch
+  const shotProb = clamp(0.46 + (ovr - 65) * 0.015, 0.42, 0.94);
+  if (Math.random() < shotProb) {
+    g.box.fga++;
+    const bestShot = Math.max(s.fin, s.mid, s.three) + fatiguePenalty;
+    const fgPct = clamp(0.36 + (bestShot - 55) * 0.0048, 0.30, 0.59);
+    if (Math.random() < fgPct) {
+      g.box.fgm++;
+      const isThree = s.three >= Math.max(s.fin, s.mid) - 3 && Math.random() < 0.42;
+      pPts = isThree ? 3 : 2;
+      if (Math.random() < 0.16) pPts += 1; // And-1 free throw
+      g.box.pts += pPts;
+    } else if (Math.random() < (s.fin / 100) * 0.24) {
+      // Drawn shooting foul (2 free throws)
+      pPts = Math.random() < 0.78 ? 2 : 1;
+      g.box.pts += pPts;
+    }
+  }
+
+  const rebMult = state.pos === "C" ? 0.50 : state.pos === "PF" ? 0.40 : 0.26;
+  const astMult = state.pos === "PG" ? 0.44 : 0.25;
+  if (Math.random() < (s.idef / 100) * rebMult) { pReb = 1; g.box.reb++; }
+  if (Math.random() < (s.ply / 100) * astMult)  { pAst = 1; g.box.ast++; }
+  if (Math.random() < (s.pdef / 100) * 0.09)    { pStl = 1; g.box.stl++; }
+  if (Math.random() < (s.idef / 100) * (state.pos === "C" ? 0.12 : 0.06)) { pBlk = 1; g.box.blk++; }
+
+  // 2. Resolve team scoring (teammates + player) so player PTS can never exceed team score
+  const strengthDiff = clamp((g.myStrength + fatiguePenalty * 0.4 + badgeBoost) - g.oppStrength, -18, 18);
+  const rawMyTarget = Math.max(0, Math.round(4.45 + strengthDiff * 0.055 + (Math.random() * 4 - 2)));
+  let teammatePts = Math.max(0, rawMyTarget - pPts);
+  if (pAst > 0 && teammatePts < 2) teammatePts = 2;
+  const myPts = pPts + teammatePts;
+  const oppPts = Math.max(0, Math.round(4.45 - strengthDiff * 0.055 + (Math.random() * 4 - 2)));
+
+  g.myScore += myPts;
+  g.oppScore += oppPts;
+
+  let line = `Q${g.qtr} · `;
+  let cls = "";
+  if (pPts >= 3) {
+    line += `${state.name} drains a big bucket (+${pPts} pts)! Score: ${g.myScore}–${g.oppScore}.`;
+    cls = "good";
+  } else if (pAst && teammatePts >= 2) {
+    const mate = g.userTeam.roster ? pick(g.userTeam.roster).name : "a teammate";
+    line += `${state.name} threads the needle to ${mate} for an assist! Score: ${g.myScore}–${g.oppScore}.`;
+    cls = "good";
+  } else if (pStl || pBlk) {
+    line += `${state.name} comes up with a huge ${pBlk ? "block" : "steal"} on ${g.opp.star}!`;
+    cls = "good";
+  } else if (oppPts >= 6) {
+    line += `${g.opp.star} heats up for ${g.opp.name} (+${oppPts}). Score: ${g.myScore}–${g.oppScore}.`;
+    cls = "bad";
+  } else {
+    line += `Back-and-forth stretch. ${g.userTeam.id} ${g.myScore} – ${g.opp.id} ${g.oppScore}.`;
+  }
+  g.log.unshift({ text: line, cls });
+
+  advanceClock(g);
+}
+
+function buildClutchMoment(g) {
+  const s = state.skills;
+  const f = state.energy < 35 ? -8 : 0;
+  const title = g.qtr === 4 && g.possLeftInQtr === 1
+    ? "🔥 CRUNCH TIME: Final Possession!"
+    : g.qtr === 4
+    ? "⚡ 4th Quarter Swing Moment"
+    : "⏱️ Buzzer-Beater Before Halftime";
+
+  const diff = g.myScore - g.oppScore;
+  const sit = diff === 0 ? "Tied game" : diff > 0 ? `Up by ${diff}` : `Down by ${Math.abs(diff)}`;
+
+  return {
+    title,
+    desc: `${sit} (${g.myScore}–${g.oppScore}) vs ${g.opp.name}. ${g.opp.star} is locked in on you. Make your call:`,
+    options: [
+      {
+        name: "Step-Back 3-Pointer",
+        skillUsed: "3PT + CLU",
+        chance: clamp(Math.round((s.three * 0.65 + s.clu * 0.35 + f) * 0.72), 25, 88),
+        rewardPts: 3,
+        type: "three"
+      },
+      {
+        name: "Attack the Rim",
+        skillUsed: "FIN + CLU",
+        chance: clamp(Math.round((s.fin * 0.65 + s.clu * 0.35 + f) * 0.80), 30, 92),
+        rewardPts: 2,
+        type: "fin"
+      },
+      {
+        name: "Draw Double & Kick Out",
+        skillUsed: "PLY + IQ",
+        chance: clamp(Math.round((s.ply * 0.65 + s.clu * 0.35 + f) * 0.82), 32, 93),
+        rewardPts: 3,
+        type: "ply"
+      },
+      {
+        name: `Lock Up ${g.opp.star}`,
+        skillUsed: "PDEF + IDEF",
+        chance: clamp(Math.round((s.pdef * 0.55 + s.idef * 0.45 + f) * 0.82), 30, 92),
+        rewardPts: 0,
+        type: "def"
+      }
+    ]
+  };
+}
+
+function resolveClutchChoice(idx) {
+  const g = liveGame;
+  if (!g || !g.clutchDecision) return;
+  const opt = g.clutchDecision.options[idx];
+  const success = Math.random() * 100 < opt.chance;
+
+  if (opt.type === "def") {
+    if (success) {
+      g.myScore += 2;
+      g.box.stl++;
+      g.box.pts += 2;
+      g.box.fgm++; g.box.fga++;
+      g.log.unshift({ text: `CLUTCH STOP! ${state.name} clamps ${g.opp.star}, forces a turnover, and slams it home! (${g.myScore}–${g.oppScore})`, cls: "clutch" });
+    } else {
+      g.oppScore += 3;
+      g.log.unshift({ text: `${g.opp.star} hits a tough contested jumper right over you. (${g.myScore}–${g.oppScore})`, cls: "bad" });
+    }
+  } else if (opt.type === "ply") {
+    if (success) {
+      g.myScore += 3;
+      g.box.ast += 2;
+      g.log.unshift({ text: `DIME! ${state.name} draws the double-team and hits an open shooter for 3! (${g.myScore}–${g.oppScore})`, cls: "clutch" });
+    } else {
+      g.oppScore += 2;
+      g.log.unshift({ text: `Pass deflected in the lane—${g.opp.name} scores in transition. (${g.myScore}–${g.oppScore})`, cls: "bad" });
+    }
+  } else {
+    g.box.fga++;
+    if (success) {
+      g.box.fgm++;
+      g.box.pts += opt.rewardPts;
+      g.myScore += opt.rewardPts;
+      g.log.unshift({ text: `BANG!! ${state.name} buries the ${opt.name} (+${opt.rewardPts})! (${g.myScore}–${g.oppScore})`, cls: "clutch" });
+    } else {
+      g.oppScore += 2;
+      g.log.unshift({ text: `${state.name}'s ${opt.name} rims out—${g.opp.name} grabs the board and scores. (${g.myScore}–${g.oppScore})`, cls: "bad" });
+    }
+  }
+
+  g.clutchDecision = null;
+  advanceClock(g);
+  render();
+}
+
+function advanceClock(g) {
+  g.possLeftInQtr--;
+  if (g.possLeftInQtr <= 0) {
+    if (g.qtr < 4) {
+      g.qtr++;
+      g.possLeftInQtr = 6;
+      g.log.unshift({ text: `— End of Q${g.qtr - 1}: ${g.userTeam.id} ${g.myScore}, ${g.opp.id} ${g.oppScore} —`, cls: "" });
+    } else if (g.myScore === g.oppScore) {
+      g.qtr++;
+      g.possLeftInQtr = 3;
+      g.log.unshift({ text: `🚨 OVERTIME! Tied at ${g.myScore}–${g.oppScore}!`, cls: "clutch" });
+    } else {
+      finishLiveGame();
+    }
+  }
+}
+
+function simRestOfGame(stopForClutch = false) {
+  if (!liveGame || liveGame.finished) return;
+  let guard = 0;
+  while (liveGame && !liveGame.finished && !liveGame.clutchDecision && guard < 60) {
+    simPossession(!stopForClutch);
+    guard++;
+  }
+  render();
+}
+
+function finishLiveGame() {
+  const g = liveGame;
+  g.finished = true;
+  const won = g.myScore > g.oppScore;
+
+  const drain = Math.max(8, 16 - state.recoveryLevel);
+  state.energy = clamp(state.energy - drain, 5, 100);
+
+  if (won) {
+    state.hype = clamp(state.hype + 4, 0, 100);
+    state.chemistry = clamp(state.chemistry + 2, 0, 100);
+    g.log.unshift({ text: `🏆 FINAL: ${g.userTeam.name} win ${g.myScore}–${g.oppScore}! Your line: ${g.box.pts} PTS / ${g.box.reb} REB / ${g.box.ast} AST.`, cls: "clutch" });
+  } else {
+    state.chemistry = clamp(state.chemistry - 2, 0, 100);
+    g.log.unshift({ text: `FINAL: ${g.opp.name} take it ${g.oppScore}–${g.myScore}. Your line: ${g.box.pts} PTS / ${g.box.reb} REB / ${g.box.ast} AST.`, cls: "bad" });
+  }
+  saveGame();
+}
+
+function completePostGame() {
+  if (!liveGame || !liveGame.finished) return;
+  const g = liveGame;
+  const won = g.myScore > g.oppScore;
+  const b = g.box;
+
+  if (state.phase === "predraft") {
+    state.predraftScore += (won ? 20 : 8) + b.pts * 0.8 + b.reb * 0.5 + b.ast * 0.7;
+    state.feed.unshift(`Showcase ${state.week}: ${won ? "W" : "L"} ${g.myScore}–${g.oppScore} (${b.pts}p/${b.reb}r/${b.ast}a).`);
+    liveGame = null;
+    activeTab = "hub";
+
+    if (state.week >= state.totalWeeks) {
+      runNBADraft();
+    } else {
+      state.week++;
+      state.actionsLeft = 2;
+      setupNextMatchup();
+    }
+    saveGame();
+    render();
+    return;
+  }
+
+  if (state.phase === "regular") {
+    const stretchGames = state.week === 6 ? 12 : 14;
+    const myOvr = calcOvr(state.skills);
+    const teamBase = getTeam(state.teamId).teamOvr;
+    const winProb = clamp(0.45 + ((myOvr + teamBase)/2 - 84) * 0.025 + (won ? 0.10 : -0.06), 0.18, 0.88);
+    let stretchWins = won ? 1 : 0;
+    for (let i = 1; i < stretchGames; i++) {
+      if (Math.random() < winProb) stretchWins++;
+    }
+    const stretchLosses = stretchGames - stretchWins;
+
+    const s = state.seasonStats;
+    s.gp += stretchGames;
+    s.wins += stretchWins;
+    s.losses += stretchLosses;
+    s.pts += Math.round(b.pts * stretchGames * (0.92 + Math.random() * 0.16));
+    s.reb += Math.round(b.reb * stretchGames * (0.92 + Math.random() * 0.16));
+    s.ast += Math.round(b.ast * stretchGames * (0.92 + Math.random() * 0.16));
+    s.stl += Math.round(b.stl * stretchGames);
+    s.blk += Math.round(b.blk * stretchGames);
+
+    state.standings[state.teamId].w += stretchWins;
+    state.standings[state.teamId].l += stretchLosses;
+    TEAMS.forEach(t => {
+      if (t.id === state.teamId) return;
+      const p = clamp(0.45 + (t.teamOvr - 84) * 0.032, 0.22, 0.82);
+      let w = 0;
+      for (let i = 0; i < stretchGames; i++) if (Math.random() < p) w++;
+      state.standings[t.id].w += w;
+      state.standings[t.id].l += (stretchGames - w);
+    });
+
+    state.feed.unshift(`Stretch ${state.week} (${stretchWins}–${stretchLosses}): Featured game ${won ? "W" : "L"} vs ${g.opp.id} (${b.pts}p/${b.reb}r/${b.ast}a).`);
+    liveGame = null;
+    activeTab = "hub";
+
+    if (state.week >= state.totalWeeks) {
+      concludeRegularSeason();
+    } else {
+      state.week++;
+      state.actionsLeft = 2;
+      setupNextMatchup();
+      triggerRandomEvent();
+    }
+    saveGame();
+    render();
+    return;
+  }
+
+  if (state.phase === "playoffs") {
+    const po = state.playoffs;
+    if (won) po.userWins++;
+    else po.oppWins++;
+
+    if (po.userWins < 4 && po.oppWins < 4) {
+      const p = clamp(0.5 + (g.myStrength - g.oppStrength) * 0.025, 0.28, 0.72);
+      if (Math.random() < p) po.userWins++;
+      else po.oppWins++;
+    }
+
+    state.feed.unshift(`${po.roundName}: ${won ? "W" : "L"} vs ${g.opp.name} (${b.pts}p/${b.reb}r/${b.ast}a). Series: ${po.userWins}–${po.oppWins}.`);
+    liveGame = null;
+    activeTab = "hub";
+
+    if (po.userWins >= 4) {
+      advancePlayoffRound();
+    } else if (po.oppWins >= 4) {
+      endSeasonAfterPlayoffs(false);
+    } else {
+      state.actionsLeft = 1;
+      setupNextMatchup();
+    }
+    saveGame();
+    render();
+  }
+}
+
+/* ============================================================================
+   DRAFT, SEASON END, PLAYOFFS & OFFSEASON
+   ============================================================================ */
+
+function runNBADraft() {
+  const score = state.predraftScore;
+  let pickNum = score >= 135 ? rand(1, 3) : score >= 110 ? rand(4, 10) : score >= 88 ? rand(11, 20) : rand(21, 30);
+  const sortedByWeakness = [...TEAMS].sort((a, b) => a.teamOvr - b.teamOvr);
+  const idx = clamp(pickNum - 1, 0, TEAMS.length - 1);
+  const draftedTeam = sortedByWeakness[idx];
+
+  state.draftPick = pickNum;
+  state.teamId = draftedTeam.id;
+  state.age = 19;
+  state.seasonNum = 1;
+  state.phase = "regular";
+  state.week = 1;
+  state.totalWeeks = 6;
+  state.actionsLeft = 2;
+  state.energy = 100;
+  state.cash += pickNum <= 5 ? 2500 : pickNum <= 14 ? 1500 : 800;
+  state.hype = clamp(state.hype + (pickNum <= 3 ? 25 : pickNum <= 14 ? 14 : 6), 0, 100);
+  state.seasonStats = freshSeasonStats();
+  state.standings = initStandings();
+  setupNextMatchup();
+
+  activeModal = {
+    type: "draft",
+    title: `🎓 NBA Draft Night: Pick #${pickNum}!`,
+    body: `With the #${pickNum} pick in the NBA Draft, the ${draftedTeam.name} select ${state.name}! You'll team up alongside ${draftedTeam.star} (${draftedTeam.starOvr} OVR). Your rookie chase for the GOAT crown begins now.`,
+    choices: [{ label: "Put on the Draft Hat & Start Rookie Season", primary: true, action: () => {} }]
+  };
+  state.feed.unshift(`Drafted #${pickNum} overall by the ${draftedTeam.name}!`);
+}
+
+function concludeRegularSeason() {
+  const s = state.seasonStats;
+  const ppg = +(s.pts / s.gp).toFixed(1);
+  const rpg = +(s.reb / s.gp).toFixed(1);
+  const apg = +(s.ast / s.gp).toFixed(1);
+  const ovr = calcOvr(state.skills);
+
+  state.career.gp += s.gp;
+  state.career.pts += s.pts;
+  state.career.reb += s.reb;
+  state.career.ast += s.ast;
+  state.career.stl += s.stl;
+  state.career.blk += s.blk;
+
+  const awards = [];
+  const madeAllStar = ovr >= 82 || ppg >= 22 || (ppg >= 18 && state.hype >= 60);
+  if (madeAllStar) { state.career.allStars++; awards.push("All-Star"); }
+
+  const mvpScore = ppg * 1.4 + rpg * 0.6 + apg * 0.9 + s.wins * 0.55 + state.hype * 0.15;
+  const wonMVP = mvpScore >= 76 && s.wins >= 48;
+  if (wonMVP) { state.career.mvps++; awards.push("MVP"); }
+
+  const wonDPOY = (state.skills.pdef + state.skills.idef) / 2 >= 89 && s.wins >= 45;
+  if (wonDPOY) { state.career.dpoys++; awards.push("DPOY"); }
+
+  const wonScoring = ppg >= 30.5;
+  if (wonScoring) { state.career.scoringTitles++; awards.push("Scoring Title"); }
+
+  const myTeam = getTeam(state.teamId);
+  const confTeams = TEAMS.filter(t => t.conf === myTeam.conf)
+    .map(t => ({ ...t, ...state.standings[t.id] }))
+    .sort((a, b) => b.w - a.w);
+  const seed = confTeams.findIndex(t => t.id === state.teamId) + 1;
+  const madePlayoffs = seed <= 8;
+
+  state.currentSeasonAwards = awards;
+  state.currentSeasonSummary = { ppg, rpg, apg, wins: s.wins, losses: s.losses, seed };
+
+  if (madePlayoffs) {
+    state.career.playoffApps++;
+    const oppTeam = confTeams[8 - seed]; // 1v8, 2v7, 3v6, 4v5
+    state.phase = "playoffs";
+    state.playoffs = {
+      round: 1,
+      roundName: "First Round",
+      oppId: oppTeam.id,
+      beaten: [],
+      userWins: 0,
+      oppWins: 0
+    };
+    state.actionsLeft = 2;
+    setupNextMatchup();
+
+    activeModal = {
+      type: "awards",
+      title: `📊 Season ${state.seasonNum} Regular Season Complete!`,
+      body: `Record: ${s.wins}–${s.losses} (#${seed} seed in ${myTeam.conf}). Averages: ${ppg} PPG · ${rpg} RPG · ${apg} APG. ${awards.length ? "Awards won: " + awards.join(", ") + "!" : "Time to prove yourself in the Playoffs!"}`,
+      choices: [{ label: `Start First Round vs ${oppTeam.name}`, primary: true, action: () => {} }]
+    };
+  } else {
+    activeModal = {
+      type: "awards",
+      title: `Season ${state.seasonNum} Complete — Missed Playoffs`,
+      body: `Record: ${s.wins}–${s.losses} (#${seed} seed in ${myTeam.conf}). Averages: ${ppg} PPG · ${rpg} RPG · ${apg} APG. ${awards.length ? "Awards: " + awards.join(", ") + "." : ""} Head into the offseason to level up.`,
+      choices: [{ label: "Enter Offseason", primary: true, action: () => endSeasonAfterPlayoffs(false, true) }]
+    };
+  }
+}
+
+function advancePlayoffRound() {
+  const po = state.playoffs;
+  const myTeam = getTeam(state.teamId);
+  const beaten = [...(po.beaten || []), po.oppId];
+
+  if (po.round === 1) {
+    const confOthers = TEAMS.filter(t => t.conf === myTeam.conf && t.id !== state.teamId && !beaten.includes(t.id))
+      .sort((a, b) => state.standings[b.id].w - state.standings[a.id].w);
+    const nextOpp = confOthers[Math.min(2, confOthers.length - 1)];
+    state.playoffs = { round: 2, roundName: "Conference Semifinals", oppId: nextOpp.id, beaten, userWins: 0, oppWins: 0 };
+    state.actionsLeft = 2;
+    setupNextMatchup();
+    showToast(`Advanced to Conference Semis vs ${nextOpp.name}!`);
+  } else if (po.round === 2) {
+    const confOthers = TEAMS.filter(t => t.conf === myTeam.conf && t.id !== state.teamId && !beaten.includes(t.id))
+      .sort((a, b) => state.standings[b.id].w - state.standings[a.id].w);
+    const nextOpp = confOthers[0];
+    state.playoffs = { round: 3, roundName: "Conference Finals", oppId: nextOpp.id, beaten, userWins: 0, oppWins: 0 };
+    state.actionsLeft = 2;
+    setupNextMatchup();
+    showToast(`Advanced to Conference Finals vs ${nextOpp.name}!`);
+  } else if (po.round === 3) {
+    state.career.finalsApps++;
+    const otherConf = TEAMS.filter(t => t.conf !== myTeam.conf)
+      .sort((a, b) => state.standings[b.id].w - state.standings[a.id].w);
+    const finalsOpp = otherConf[0];
+    state.playoffs = { round: 4, roundName: "NBA FINALS", oppId: finalsOpp.id, beaten, userWins: 0, oppWins: 0 };
+    state.actionsLeft = 2;
+    setupNextMatchup();
+    activeModal = {
+      type: "finals",
+      title: "🏆 WELCOME TO THE NBA FINALS!",
+      body: `You captured the ${myTeam.conf}ern Conference title! Standing between you and a championship ring: ${finalsOpp.name} led by ${finalsOpp.star} (${finalsOpp.starOvr} OVR).`,
+      choices: [{ label: "Tip Off Game 1", primary: true, action: () => {} }]
+    };
+  } else if (po.round === 4) {
+    state.career.rings++;
+    const wonFMVP = calcOvr(state.skills) >= 82 || state.currentSeasonSummary.ppg >= 24;
+    if (wonFMVP) {
+      state.career.fmvps++;
+      state.currentSeasonAwards.push("Finals MVP");
+    }
+    state.currentSeasonAwards.push("NBA Champion");
+    state.hype = clamp(state.hype + 18, 0, 100);
+    state.cash += 3000;
+    endSeasonAfterPlayoffs(true);
+  }
+}
+
+function endSeasonAfterPlayoffs(wonRing, skippedModal = false) {
+  const sum = state.currentSeasonSummary;
+  state.history.unshift({
+    season: state.seasonNum,
+    age: state.age,
+    team: state.teamId,
+    ovr: calcOvr(state.skills),
+    rec: `${sum.wins}–${sum.losses}`,
+    ppg: sum.ppg,
+    rpg: sum.rpg,
+    apg: sum.apg,
+    result: wonRing ? "🏆 Champion" : state.playoffs ? `Lost ${state.playoffs.roundName}` : "Missed Playoffs",
+    awards: [...state.currentSeasonAwards]
+  });
+
+  state.phase = "offseason";
+  state.playoffs = null;
+
+  if (!skippedModal) {
+    activeModal = {
+      type: "seasonEnd",
+      title: wonRing ? `🏆 NBA CHAMPION! (Ring #${state.career.rings})` : "Playoff Run Ended",
+      body: wonRing
+        ? `Confetti falls for the ${getTeam(state.teamId).name}! You now have ${state.career.rings} Ring(s), ${state.career.fmvps} Finals MVP(s), and a GOAT Score of ${calcGoatScore(state)}.`
+        : `A tough playoff exit fuels your offseason hunger. Regroup, train, or explore Free Agency.`,
+      choices: [{ label: "Proceed to Offseason", primary: true, action: () => {} }]
+    };
+  }
+  saveGame();
+  render();
+}
+
+function startNextSeason(newTeamId = null) {
+  if (newTeamId && newTeamId !== state.teamId) {
+    state.teamId = newTeamId;
+    state.chemistry = 68;
+    state.feed.unshift(`Free Agency: Signed with the ${getTeam(newTeamId).name}!`);
+    showToast(`Signed with the ${getTeam(newTeamId).name}!`);
+  }
+
+  state.age++;
+  state.seasonNum++;
+
+  if (state.age <= 24) {
+    const k = pick(SKILLS).key;
+    state.skills[k] = clamp(state.skills[k] + 2, 40, 99);
+    state.feed.unshift(`Offseason Growth: Age ${state.age} development boosted ${SKILLS.find(x => x.key === k).name} +2.`);
+  } else if (state.age >= 34) {
+    const drop = state.age >= 37 ? 3 : 1;
+    state.skills.fin = clamp(state.skills.fin - drop, 50, 99);
+    state.skills.pdef = clamp(state.skills.pdef - drop, 50, 99);
+    state.feed.unshift(`Age ${state.age}: Father Time trims Finishing & Perimeter Defense (-${drop}), though IQ holds strong.`);
+  }
+
+  if (state.age >= 40) {
+    retireCareer();
+    return;
+  }
+
+  state.phase = "regular";
+  state.week = 1;
+  state.totalWeeks = 6;
+  state.actionsLeft = 2;
+  state.energy = 100;
+  state.cash += 1500 + calcOvr(state.skills) * 20;
+  state.seasonStats = freshSeasonStats();
+  state.standings = initStandings();
+  setupNextMatchup();
+  saveGame();
+  activeTab = "hub";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+}
+
+function retireCareer() {
+  state.phase = "retired";
+  liveGame = null;
+  activeTab = "legacy";
+  saveGame();
+  render();
+}
+
+function shareCareerCard() {
+  const gs = calcGoatScore(state);
+  const rank = getAllTimeRank(gs);
+  const ppg = state.career.gp ? (state.career.pts / state.career.gp).toFixed(1) : "0.0";
+  const text = [
+    `🏀 NBA GOAT CAREER — ${state.name} (${state.pos})`,
+    `👑 All-Time Rank: #${rank} (GOAT Score: ${gs})`,
+    `🏆 ${state.career.rings} Rings · ${state.career.fmvps} FMVP · ${state.career.mvps} MVP · ${state.career.allStars}x All-Star`,
+    `📊 ${state.career.pts.toLocaleString()} PTS (${ppg} PPG) · OVR ${calcOvr(state.skills)}`,
+    `⚡ Badges: ${state.badges.length ? state.badges.join(", ") : "None"}`
+  ].join("\n");
+
+  if (navigator.share) {
+    navigator.share({ title: "NBA GOAT Career", text }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast("Share card copied to clipboard!")).catch(() => showToast("Could not copy."));
+  } else {
+    showToast("Ready to share!");
+  }
+}
+
+function getAllTimeRank(score) {
+  const higher = ALL_TIME_GOATS.filter(g => g.goatScore > score).length;
+  return higher + 1;
+}
+
+/* ============================================================================
+   RENDERING ENGINE
+   ============================================================================ */
+
+function render() {
+  const root = document.getElementById("app");
+  if (!state) {
+    root.innerHTML = renderSetupScreen();
+    return;
+  }
+
+  const ovr = calcOvr(state.skills);
+  const team = state.teamId ? getTeam(state.teamId) : { name: "Pre-Draft Prospect", id: "PROS" };
+  const goatScore = calcGoatScore(state);
+  const rank = getAllTimeRank(goatScore);
+
+  root.innerHTML = `
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">82</div>
+        <div class="brand-text">
+          <div class="brand-title">${escapeHtml(state.name)} <span class="muted" style="font-weight:500;">· ${state.pos} · Age ${state.age}</span></div>
+          <div class="brand-sub">${team.name}${state.draftPick ? ` · #${state.draftPick}` : ""} · S${state.seasonNum || "0"}</div>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <span class="ovr-badge">OVR ${ovr}</span>
+        <div class="hud-pill"><span class="lbl">⚡<span class="lbl-text"> Energy</span></span> <span style="color:${state.energy < 35 ? 'var(--red)' : state.energy < 60 ? 'var(--gold)' : 'var(--green)'}">${state.energy}%</span></div>
+        <div class="hud-pill"><span class="lbl">🔥<span class="lbl-text"> Hype</span></span> ${state.hype}</div>
+        <div class="hud-pill"><span class="lbl">💵</span> $${state.cash.toLocaleString()}</div>
+        <div class="hud-pill"><span class="lbl">👑</span> #${rank}</div>
+        <button class="btn btn-sm btn-danger" onclick="promptReset()">Reset</button>
+      </div>
+    </div>
+
+    ${renderGoatTracker(goatScore)}
+
+    <div class="nav-tabs">
+      <button class="nav-tab ${activeTab === 'hub' ? 'active' : ''}" onclick="setTab('hub')">🏀 Career Hub</button>
+      <button class="nav-tab ${activeTab === 'game' ? 'active' : ''}" onclick="setTab('game')">⚡ Live Game ${liveGame ? '(LIVE)' : ''}</button>
+      <button class="nav-tab ${activeTab === 'skills' ? 'active' : ''}" onclick="setTab('skills')">📈 Skills & Badges</button>
+      <button class="nav-tab ${activeTab === 'league' ? 'active' : ''}" onclick="setTab('league')">🏆 League & Playoffs</button>
+      <button class="nav-tab ${activeTab === 'legacy' ? 'active' : ''}" onclick="setTab('legacy')">👑 GOAT Ladder</button>
+    </div>
+
+    ${activeTab === "hub" ? renderHubTab() : ""}
+    ${activeTab === "game" ? renderGameTab() : ""}
+    ${activeTab === "skills" ? renderSkillsTab() : ""}
+    ${activeTab === "league" ? renderLeagueTab() : ""}
+    ${activeTab === "legacy" ? renderLegacyTab() : ""}
+
+    <nav class="mobile-nav" aria-label="Primary navigation">
+      <button class="mobile-nav-btn ${activeTab === 'hub' ? 'active' : ''}" onclick="setTab('hub')"><span class="ico">🏀</span><span>Hub</span></button>
+      <button class="mobile-nav-btn ${activeTab === 'game' ? 'active' : ''}" onclick="setTab('game')"><span class="ico">⚡</span><span>${liveGame ? 'LIVE' : 'Game'}</span></button>
+      <button class="mobile-nav-btn ${activeTab === 'skills' ? 'active' : ''}" onclick="setTab('skills')"><span class="ico">📈</span><span>Skills</span></button>
+      <button class="mobile-nav-btn ${activeTab === 'league' ? 'active' : ''}" onclick="setTab('league')"><span class="ico">🏆</span><span>League</span></button>
+      <button class="mobile-nav-btn ${activeTab === 'legacy' ? 'active' : ''}" onclick="setTab('legacy')"><span class="ico">👑</span><span>GOAT</span></button>
+    </nav>
+
+    ${activeModal ? renderModal() : ""}
+  `;
+}
+
+function renderSetupScreen() {
+  const selectedArch = window._selectedArch || ARCHETYPES[0].id;
+  const savedName = window._draftName || "";
+  return `
+    <div class="hero">
+      <span class="tag tag-gold">🏀 Inspired by Ninety-Love · NBA Edition</span>
+      <h1>Start at 18 with Nothing.<br/><span>Become the NBA GOAT.</span></h1>
+      <p>Grind from the Pre-Draft Showcase to the NBA Finals. Train 7 core skills, manage stamina, field calls from NBA legends, and take over crunch time possession by possession.</p>
+
+      <div class="card" style="text-align:left;">
+        <div class="card-title mb-10">Create Your Prospect</div>
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:5px;">Player Name</label>
+        <input type="text" id="playerNameInput" placeholder="e.g., Jalen Mercer" value="${escapeHtml(savedName)}" oninput="window._draftName=this.value" />
+
+        <div style="font-size:12px;color:var(--text-muted);margin-top:14px;margin-bottom:6px;">Choose Starting Archetype (Age 18 · ~65 OVR)</div>
+        <div class="arch-grid">
+          ${ARCHETYPES.map(a => `
+            <div class="arch-card ${selectedArch === a.id ? 'selected' : ''}" onclick="window._selectedArch='${a.id}';render();">
+              <div class="a-name"><span>${a.name}</span><span class="tag tag-blue">${a.pos}</span></div>
+              <div class="a-desc">${a.desc}</div>
+              <div class="mono" style="font-size:11px;color:var(--gold);margin-top:8px;">Start OVR: ${calcOvr(a.stats)}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <button class="btn btn-primary btn-block" style="padding:14px;font-size:15px;" onclick="createNewCareer(document.getElementById('playerNameInput').value, '${selectedArch}')">
+          Tip Off Your GOAT Career →
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderGoatTracker(goatScore) {
+  const c = state.career;
+  return `
+    <div class="goat-grid">
+      <div class="goat-box">
+        <div class="top"><span>🏆 Rings</span><span class="mono">${c.rings}/7</span></div>
+        <div class="num" style="color:var(--gold);">${c.rings}</div>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${clamp((c.rings/7)*100,0,100)}%;background:var(--gold);"></div></div>
+        <div class="target">Pass MJ (6)</div>
+      </div>
+      <div class="goat-box">
+        <div class="top"><span>🏅 MVPs</span><span class="mono">${c.mvps}/7</span></div>
+        <div class="num" style="color:var(--blue);">${c.mvps}</div>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${clamp((c.mvps/7)*100,0,100)}%;background:var(--blue);"></div></div>
+        <div class="target">Pass Kareem (6)</div>
+      </div>
+      <div class="goat-box">
+        <div class="top"><span>🔥 Points</span><span class="mono">${Math.round((c.pts/41000)*100)}%</span></div>
+        <div class="num" style="color:var(--green);">${c.pts.toLocaleString()}</div>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${clamp((c.pts/41000)*100,0,100)}%;background:var(--green);"></div></div>
+        <div class="target">Pass LeBron (41k)</div>
+      </div>
+      <div class="goat-box">
+        <div class="top"><span>👑 GOAT</span><span class="mono">${goatScore}/100</span></div>
+        <div class="num" style="color:var(--purple);">${goatScore}</div>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${clamp(goatScore,0,100)}%;background:var(--purple);"></div></div>
+        <div class="target">MJ: 100.0</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHubTab() {
+  if (state.phase === "retired") {
+    return `
+      <div class="card" style="text-align:center;padding:28px 16px;">
+        <span class="tag tag-gold">Hall of Fame Career Complete</span>
+        <h2 style="margin:10px 0;">${escapeHtml(state.name)} Retired at Age ${state.age}</h2>
+        <p class="muted mb-10">Final GOAT Score: <strong style="color:var(--gold)">${calcGoatScore(state)}</strong> · All-Time Rank: <strong>#${getAllTimeRank(calcGoatScore(state))}</strong></p>
+        <div class="flex-row" style="justify-content:center;margin-top:16px;">
+          <button class="btn btn-primary" onclick="shareCareerCard()">📤 Share Career Card</button>
+          <button class="btn" onclick="setTab('legacy')">View Full Legacy</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.phase === "offseason") {
+    const myTeam = getTeam(state.teamId);
+    const offers = TEAMS.filter(t => t.id !== state.teamId).sort(() => 0.5 - Math.random()).slice(0, 4);
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">☀️ Offseason (Age ${state.age + 1})</div>
+          <span class="tag tag-gold">Free Agency</span>
+        </div>
+        <p class="muted mb-10">Re-sign with the <strong>${myTeam.name}</strong> to keep chemistry, or jump to a new contender to chase rings.</p>
+        <div class="action-grid mb-10">
+          <button class="action-card" style="border-color:var(--gold);" onclick="startNextSeason('${myTeam.id}')">
+            <div class="ac-title">Stay: ${myTeam.name}</div>
+            <div class="ac-desc">Co-star: ${myTeam.star} (${myTeam.starOvr} OVR)</div>
+            <div class="ac-meta"><span>OVR ${myTeam.teamOvr}</span><span style="color:var(--gold);">Re-Sign →</span></div>
+          </button>
+          ${offers.map(t => `
+            <button class="action-card" onclick="startNextSeason('${t.id}')">
+              <div class="ac-title">${t.name}</div>
+              <div class="ac-desc">Co-star: ${t.star} (${t.starOvr} OVR)</div>
+              <div class="ac-meta"><span>OVR ${t.teamOvr}</span><span style="color:var(--green);">Sign →</span></div>
+            </button>
+          `).join("")}
+        </div>
+        ${state.age >= 32 ? `<button class="btn btn-danger btn-block mt-10" onclick="retireCareer()">Retire & Enter Hall of Fame</button>` : ""}
+      </div>
+    `;
+  }
+
+  const opp = state.nextOpponent;
+  const stageLabel = state.phase === "predraft"
+    ? `Showcase ${state.week}/${state.totalWeeks}`
+    : state.phase === "playoffs"
+    ? `${state.playoffs.roundName} (${state.playoffs.userWins}–${state.playoffs.oppWins})`
+    : `Stretch ${state.week}/${state.totalWeeks}`;
+
+  return `
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📅 ${stageLabel}</div>
+            <span class="tag ${state.actionsLeft > 0 ? 'tag-green' : 'tag-gold'}">${state.actionsLeft} Actions Left</span>
+          </div>
+
+          <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Next Matchup</div>
+              <div style="font-size:16px;font-weight:800;margin-top:2px;">vs ${opp.name}</div>
+              <div style="font-size:12px;color:var(--text-muted);">Star: <strong style="color:var(--text);">${opp.star}</strong> (${opp.starOvr} OVR) · Team ${opp.teamOvr}</div>
+            </div>
+            <button class="btn btn-primary" style="flex-grow:1;max-width:220px;" onclick="${liveGame ? "setTab('game')" : "startLiveGame()"}">
+              ${liveGame ? "Resume Game →" : "Play Matchup →"}
+            </button>
+          </div>
+
+          <div class="card-title mb-10" style="font-size:13.5px;">Weekly Training & Recovery</div>
+          <div class="action-grid">
+            ${SKILLS.map(s => `
+              <button class="action-card" ${state.actionsLeft <= 0 ? "disabled" : ""} onclick="doTrain('${s.key}')">
+                <div class="ac-title">${s.name}</div>
+                <div class="ac-desc">${s.desc}</div>
+                <div class="ac-meta">
+                  <span class="${getTierClass(state.skills[s.key])}" style="padding:1px 6px;border-radius:5px;">${state.skills[s.key]}</span>
+                  <span style="color:var(--gold);">-${Math.max(8, 16 - state.recoveryLevel * 2)} ⚡</span>
+                </div>
+              </button>
+            `).join("")}
+            <button class="action-card" ${state.actionsLeft <= 0 ? "disabled" : ""} onclick="doRest()">
+              <div class="ac-title">🧊 Rest Day</div>
+              <div class="ac-desc">Restore stamina before tip-off.</div>
+              <div class="ac-meta"><span>Lv.${state.recoveryLevel}</span><span style="color:var(--green);">+${24 + state.recoveryLevel * 5} ⚡</span></div>
+            </button>
+            <button class="action-card" ${state.actionsLeft <= 0 ? "disabled" : ""} onclick="doFilmRoom()">
+              <div class="ac-title">📼 Film Room</div>
+              <div class="ac-desc">Boost Clutch IQ & Chemistry.</div>
+              <div class="ac-meta"><span>+5 Chem</span><span style="color:var(--blue);">-6 ⚡</span></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Season Snapshot</div>
+            ${state.phase === "regular" ? `<span class="tag tag-blue">${state.seasonStats.wins}–${state.seasonStats.losses}</span>` : ""}
+          </div>
+          ${state.seasonStats.gp > 0 ? `
+            <div class="grid-3" style="text-align:center;">
+              <div style="background:var(--bg-elev);padding:10px;border-radius:9px;">
+                <div class="mono" style="font-size:19px;font-weight:900;color:var(--gold);">${(state.seasonStats.pts/state.seasonStats.gp).toFixed(1)}</div>
+                <div class="muted" style="font-size:11px;">PPG</div>
+              </div>
+              <div style="background:var(--bg-elev);padding:10px;border-radius:9px;">
+                <div class="mono" style="font-size:19px;font-weight:900;">${(state.seasonStats.reb/state.seasonStats.gp).toFixed(1)}</div>
+                <div class="muted" style="font-size:11px;">RPG</div>
+              </div>
+              <div style="background:var(--bg-elev);padding:10px;border-radius:9px;">
+                <div class="mono" style="font-size:19px;font-weight:900;">${(state.seasonStats.ast/state.seasonStats.gp).toFixed(1)}</div>
+                <div class="muted" style="font-size:11px;">APG</div>
+              </div>
+            </div>
+          ` : `<p class="muted" style="font-size:13px;">Play your first matchup to log season stats.</p>`}
+
+          <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:12.5px;">
+            <span class="muted">Team Chemistry</span>
+            <span class="mono">${state.chemistry}%</span>
+          </div>
+          <div class="bar-wrap" style="margin-top:5px;"><div class="bar-fill" style="width:${state.chemistry}%;background:var(--cyan);"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏋️ Staff Upgrades</div>
+            <span class="mono" style="font-size:12px;color:var(--green);">$${state.cash.toLocaleString()}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg-elev);padding:10px;border-radius:9px;">
+              <div>
+                <div style="font-weight:700;font-size:13px;">Skills Coach (Lv.${state.trainerLevel}/5)</div>
+                <div class="muted" style="font-size:11.5px;">Higher +2 breakthrough odds</div>
+              </div>
+              <button class="btn btn-sm" onclick="upgradeStaff('trainer')">$${(state.trainerLevel*1200).toLocaleString()}</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg-elev);padding:10px;border-radius:9px;">
+              <div>
+                <div style="font-weight:700;font-size:13px;">Recovery Physio (Lv.${state.recoveryLevel}/5)</div>
+                <div class="muted" style="font-size:11.5px;">Less drain & stronger rest</div>
+              </div>
+              <button class="btn btn-sm" onclick="upgradeStaff('recovery')">$${(state.recoveryLevel*1200).toLocaleString()}</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title mb-10">📰 Career Feed</div>
+          <div style="display:flex;flex-direction:column;gap:7px;max-height:190px;overflow-y:auto;font-size:12.5px;">
+            ${state.feed.slice(0, 10).map(item => `<div style="padding:7px 9px;background:var(--bg-elev);border-radius:8px;color:var(--text-muted);">${escapeHtml(item)}</div>`).join("")}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderGameTab() {
+  if (!liveGame) {
+    return `
+      <div class="card" style="text-align:center;padding:30px 16px;">
+        <h3 style="margin-bottom:8px;">No Active Game</h3>
+        <p class="muted mb-10">Head to the Career Hub to train or tip off your next matchup.</p>
+        ${state.phase !== "offseason" && state.phase !== "retired"
+          ? `<button class="btn btn-primary" onclick="startLiveGame()">Tip Off vs ${state.nextOpponent.name}</button>`
+          : `<button class="btn" onclick="setTab('hub')">Back to Career Hub</button>`}
+      </div>
+    `;
+  }
+
+  const g = liveGame;
+  const mins = g.possLeftInQtr * 2;
+  const clockStr = g.finished ? "FINAL" : `${mins}:00`;
+  const qtrStr = g.qtr > 4 ? `OT${g.qtr - 4}` : `Q${g.qtr}`;
+
+  return `
+    <div class="scoreboard">
+      <div class="sb-teams">
+        <div>
+          <div class="sb-team-name">${g.userTeam.name}</div>
+          <div class="sb-team-star">${escapeHtml(state.name)} (${calcOvr(state.skills)})</div>
+          <div class="sb-score" style="color:var(--gold);">${g.myScore}</div>
+        </div>
+        <div class="sb-clock">
+          <div class="sb-qtr">${g.isPlayoff ? state.playoffs.roundName : g.isPredraft ? "SHOWCASE" : "NBA"} · ${qtrStr}</div>
+          <div class="sb-time">${clockStr}</div>
+        </div>
+        <div>
+          <div class="sb-team-name">${g.opp.name}</div>
+          <div class="sb-team-star">${g.opp.star} (${g.opp.starOvr})</div>
+          <div class="sb-score">${g.oppScore}</div>
+        </div>
+      </div>
+
+      <div class="box-strip">
+        <div class="box-stat"><div class="v" style="color:var(--gold);">${g.box.pts}</div><div class="k">PTS</div></div>
+        <div class="box-stat"><div class="v">${g.box.reb}</div><div class="k">REB</div></div>
+        <div class="box-stat"><div class="v">${g.box.ast}</div><div class="k">AST</div></div>
+        <div class="box-stat"><div class="v">${g.box.stl}</div><div class="k">STL</div></div>
+        <div class="box-stat"><div class="v">${g.box.blk}</div><div class="k">BLK</div></div>
+        <div class="box-stat"><div class="v">${g.box.fgm}/${g.box.fga}</div><div class="k">FG</div></div>
+      </div>
+    </div>
+
+    ${g.clutchDecision ? `
+      <div class="clutch-box">
+        <div style="font-size:15.5px;font-weight:900;color:var(--gold);">${g.clutchDecision.title}</div>
+        <div style="font-size:13px;margin-top:4px;">${g.clutchDecision.desc}</div>
+        <div class="clutch-choices">
+          ${g.clutchDecision.options.map((o, i) => `
+            <button class="action-card" onclick="resolveClutchChoice(${i})">
+              <div class="ac-title">${o.name}</div>
+              <div class="ac-meta">
+                <span class="muted">${o.skillUsed}</span>
+                <span style="color:${o.chance >= 68 ? 'var(--green)' : 'var(--gold)'};font-weight:800;">${o.chance}%</span>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    ` : ""}
+
+    <div class="card">
+      <div class="flex-row mb-10" style="justify-content:space-between;">
+        <div class="card-title">Play-by-Play</div>
+        <div class="flex-row" style="width:100%;justify-content:flex-start;">
+          ${!g.finished && !g.clutchDecision ? `
+            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="simPossession(false);render();">Next Play</button>
+            <button class="btn btn-sm" style="flex:1;" onclick="simRestOfGame(true)">To Clutch</button>
+            <button class="btn btn-sm" style="flex:1;" onclick="simRestOfGame(false)">Sim All</button>
+          ` : ""}
+          ${g.finished ? `
+            <button class="btn btn-green btn-block" onclick="completePostGame()">Continue Career →</button>
+          ` : ""}
+        </div>
+      </div>
+
+      <div class="pbp-log">
+        ${g.log.map(l => `<div class="pbp-item ${l.cls}">${escapeHtml(l.text)}</div>`).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderSkillsTab() {
+  return `
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">7 Core Attributes</div>
+          <span class="ovr-badge">OVR ${calcOvr(state.skills)}</span>
+        </div>
+        ${SKILLS.map(s => {
+          const v = state.skills[s.key];
+          return `
+            <div class="skill-row">
+              <div>
+                <div class="skill-name">${s.name}</div>
+                <div style="font-size:11px;color:var(--text-dim);">${s.short}</div>
+              </div>
+              <div class="bar-wrap"><div class="bar-fill" style="width:${v}%;background:${v >= 95 ? 'var(--purple)' : v >= 90 ? 'var(--green)' : v >= 80 ? 'var(--gold)' : 'var(--blue)'};"></div></div>
+              <div class="skill-val ${getTierClass(v)}">${v}</div>
+            </div>
+          `;
+        }).join("")}
+        <p class="muted" style="font-size:12px;margin-top:12px;">Your top 3 signature weapons count double toward your Overall rating.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ Legend Badges (${state.badges.length}/${LEGEND_CALLS.length})</div>
+        </div>
+        ${state.badges.length ? `
+          <div class="badge-list mb-10">
+            ${state.badges.map(b => `<span class="badge-chip">★ ${b}</span>`).join("")}
+          </div>
+        ` : `<p class="muted" style="font-size:13px;margin-bottom:12px;">No Legend Badges yet. Answer incoming calls from NBA legends during the season to unlock signature traits!</p>`}
+
+        <div class="card-title mt-10 mb-10" style="font-size:13.5px;">Age Curve Status</div>
+        <div style="background:var(--bg-elev);padding:12px;border-radius:10px;font-size:13px;">
+          <strong>Age ${state.age}:</strong>
+          ${state.age <= 23 ? "Rapid Rising Star — Extra training upside and offseason growth." :
+            state.age <= 31 ? "Prime Peak Years — Maximum durability and championship window." :
+            state.age <= 35 ? "Savvy Veteran — Physical decline starts soon; lean on IQ & shooting." :
+            "Late Career Legend — Chasing final milestones before retirement."}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openRosterModal(teamId) {
+  const t = getTeam(teamId);
+  const isYours = teamId === state.teamId;
+  const rows = t.roster.map(p => `
+    <tr>
+      <td><strong>${escapeHtml(p.name)}</strong></td>
+      <td class="muted">${p.pos}</td>
+      <td class="mono" style="text-align:right;"><span class="${getTierClass(p.ovr)}" style="padding:2px 6px;border-radius:5px;">${p.ovr}</span></td>
+    </tr>
+  `).join("");
+  activeModal = {
+    type: "roster",
+    title: `🏀 ${t.name} (2026–27 Roster)`,
+    body: `${t.conf}ern Conference · Team OVR ${t.teamOvr} · NBA 2K27 Baseline`,
+    htmlBody: `<div class="table-wrap mb-10"><table><thead><tr><th>Starter</th><th>Pos</th><th style="text-align:right;">OVR</th></tr></thead><tbody>${rows}${isYours ? `<tr class="highlight"><td>${escapeHtml(state.name)} (YOU)</td><td>${state.pos}</td><td class="mono" style="text-align:right;">${calcOvr(state.skills)}</td></tr>` : ""}</tbody></table></div>`,
+    choices: [{ label: "Close", primary: true, action: () => {} }]
+  };
+  render();
+}
+
+function renderLeagueTab() {
+  const east = TEAMS.filter(t => t.conf === "East").map(t => ({ ...t, ...(state.standings[t.id] || { w: 0, l: 0 }) })).sort((a, b) => b.w - a.w || b.teamOvr - a.teamOvr);
+  const west = TEAMS.filter(t => t.conf === "West").map(t => ({ ...t, ...(state.standings[t.id] || { w: 0, l: 0 }) })).sort((a, b) => b.w - a.w || b.teamOvr - a.teamOvr);
+  const myTeam = state.teamId ? getTeam(state.teamId) : null;
+
+  return `
+    ${state.playoffs ? `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏆 ${state.playoffs.roundName}</div>
+          <span class="tag tag-gold">Best of 7</span>
+        </div>
+        <div class="bracket-series user-series">
+          <strong>${myTeam.name} (${state.playoffs.userWins})</strong>
+          <span class="muted">vs</span>
+          <strong>${getTeam(state.playoffs.oppId).name} (${state.playoffs.oppWins})</strong>
+        </div>
+      </div>
+    ` : ""}
+
+    ${myTeam ? `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👕 Your Team: ${myTeam.name} (OVR ${myTeam.teamOvr})</div>
+          <span class="tag tag-blue">2026–27 Core</span>
+        </div>
+        <div class="badge-list">
+          <span class="badge-chip" style="background:var(--gold-soft);border-color:var(--gold);color:var(--gold);">${escapeHtml(state.name)} (${state.pos} · ${calcOvr(state.skills)})</span>
+          ${myTeam.roster.map(p => `<span class="badge-chip" style="background:var(--bg-elev);border-color:var(--border);color:var(--text);">${escapeHtml(p.name)} (${p.pos} · ${p.ovr})</span>`).join("")}
+        </div>
+      </div>
+    ` : ""}
+
+    <div class="grid-2">
+      ${[{ title: "Eastern Conference (15)", rows: east }, { title: "Western Conference (15)", rows: west }].map(conf => `
+        <div class="card">
+          <div class="card-title mb-10">${conf.title} <span class="muted" style="font-size:11px;font-weight:500;">(Top 8 Playoffs · Tap team for roster)</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Team</th><th>Star</th><th>W–L</th></tr></thead>
+              <tbody>
+                ${conf.rows.map((t, i) => `
+                  <tr class="${t.id === state.teamId ? 'highlight' : ''}" style="cursor:pointer;" onclick="openRosterModal('${t.id}')">
+                    <td class="mono">${i + 1}${i < 8 ? "·" : ""}</td>
+                    <td>${t.name}</td>
+                    <td class="muted">${t.star} <span class="mono" style="font-size:11px;">(${t.starOvr})</span></td>
+                    <td class="mono">${t.w}–${t.l}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderLegacyTab() {
+  const gs = calcGoatScore(state);
+  const c = state.career;
+  const ladder = [
+    ...ALL_TIME_GOATS,
+    { name: `${state.name} (YOU)`, rings: c.rings, fmvps: c.fmvps, mvps: c.mvps, pts: c.pts, goatScore: gs, isUser: true }
+  ].sort((a, b) => b.goatScore - a.goatScore);
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🏆 Trophy Cabinet</div>
+        <button class="btn btn-sm btn-primary" onclick="shareCareerCard()">📤 Share Card</button>
+      </div>
+      <div class="grid-4" style="text-align:center;">
+        <div style="background:var(--bg-elev);padding:12px;border-radius:10px;"><div class="mono" style="font-size:21px;font-weight:900;color:var(--gold);">${c.rings}</div><div class="muted" style="font-size:11px;">Rings</div></div>
+        <div style="background:var(--bg-elev);padding:12px;border-radius:10px;"><div class="mono" style="font-size:21px;font-weight:900;color:var(--purple);">${c.fmvps}</div><div class="muted" style="font-size:11px;">Finals MVPs</div></div>
+        <div style="background:var(--bg-elev);padding:12px;border-radius:10px;"><div class="mono" style="font-size:21px;font-weight:900;color:var(--blue);">${c.mvps}</div><div class="muted" style="font-size:11px;">MVPs</div></div>
+        <div style="background:var(--bg-elev);padding:12px;border-radius:10px;"><div class="mono" style="font-size:21px;font-weight:900;color:var(--green);">${c.allStars}</div><div class="muted" style="font-size:11px;">All-Stars</div></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title mb-10">👑 All-Time GOAT Ladder</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Player</th><th>Rings</th><th>FMVP</th><th>MVP</th><th>Score</th></tr></thead>
+            <tbody>
+              ${ladder.map((p, i) => `
+                <tr class="${p.isUser ? 'highlight' : ''}">
+                  <td class="mono">#${i + 1}</td>
+                  <td>${escapeHtml(p.name)}</td>
+                  <td class="mono">${p.rings}</td>
+                  <td class="mono">${p.fmvps}</td>
+                  <td class="mono">${p.mvps}</td>
+                  <td class="mono" style="color:var(--gold);font-weight:800;">${p.goatScore}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title mb-10">📜 Season History</div>
+        ${state.history.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Age</th><th>Team</th><th>Rec</th><th>PPG/RPG/APG</th><th>Finish</th></tr></thead>
+              <tbody>
+                ${state.history.map(h => `
+                  <tr>
+                    <td class="mono">${h.age}</td>
+                    <td>${h.team}</td>
+                    <td class="mono">${h.rec}</td>
+                    <td class="mono">${h.ppg}/${h.rpg}/${h.apg}</td>
+                    <td>${h.result}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<p class="muted" style="font-size:13px;">Complete your first NBA season to log your career timeline.</p>`}
+      </div>
+    </div>
+  `;
+}
+
+function renderModal() {
+  const m = activeModal;
+  return `
+    <div class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-title">${escapeHtml(m.title)}</div>
+        <div class="modal-body">${escapeHtml(m.body)}</div>
+        ${m.htmlBody || ""}
+        <div class="choice-list">
+          ${m.choices.map((c, i) => `
+            <button class="btn ${c.primary ? 'btn-primary' : c.danger ? 'btn-danger' : ''} btn-block" onclick="handleModalChoice(${i})">${escapeHtml(c.label)}</button>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function handleModalChoice(idx) {
+  const m = activeModal;
+  activeModal = null;
+  if (m && m.choices[idx] && m.choices[idx].action) {
+    m.choices[idx].action();
+  }
+  saveGame();
+  render();
+}
+
+function setTab(t) {
+  activeTab = t;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+}
+
+function promptReset() {
+  activeModal = {
+    type: "reset",
+    title: "Start a New Career?",
+    body: "Your current player, trophies, and GOAT Ladder progress will be cleared.",
+    choices: [
+      {
+        label: "Yes, Reset & Start Fresh",
+        danger: true,
+        action: () => {
+          try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+          state = null;
+          liveGame = null;
+        }
+      },
+      { label: "Cancel", action: () => {} }
+    ]
+  };
+  render();
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+// Boot
+state = loadGame();
+render();
+</script>
+</body>
+</html>
